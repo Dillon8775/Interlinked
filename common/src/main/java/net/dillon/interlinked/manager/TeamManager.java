@@ -1,6 +1,7 @@
 package net.dillon.interlinked.manager;
 
 import com.mojang.brigadier.context.CommandContext;
+import net.dillon.interlinked.command.InterlinkedCommand;
 import net.dillon.interlinked.option.DataNames;
 import net.dillon.interlinked.option.ModCommonOptions;
 import net.dillon.interlinked.option.TeamData;
@@ -23,7 +24,7 @@ public class TeamManager {
     /**
      * @return if a player is an {@code Interlinked Operator}.
      */
-    public static boolean isOperator(ServerPlayer player) {
+    public static boolean isInterlinkedOperator(ServerPlayer player) {
         return common().operators.contains(player.getScoreboardName());
     }
 
@@ -67,6 +68,10 @@ public class TeamManager {
             boolean healthLink,
             boolean heartPerPlayer,
             boolean friendlyFire) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         updateCommon(common -> {
             if (getTeamByName(name) != null) {
                 context.getSource().sendSuccess(() -> Component.literal("A team with that name already exists."), true);
@@ -95,6 +100,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int deleteTeam(CommandContext<CommandSourceStack> context, String name) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         updateCommon(common -> {
             TeamData team = getTeamByName(name);
             if (team == null) {
@@ -113,6 +122,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int modifyTeamData(CommandContext<CommandSourceStack> context, String name, String argument, Object value) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         TeamData data = getTeamByName(name);
 
         if (data == null) {
@@ -164,6 +177,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int modifyPlayerData(CommandContext<CommandSourceStack> context, String name, ServerPlayer player, boolean add) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         TeamData data = getTeamByName(name);
 
         if (data == null) {
@@ -222,6 +239,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int listAllPlayers(CommandContext<CommandSourceStack> context, String name) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         TeamData data = getTeamByName(name);
 
         if (data == null) {
@@ -251,6 +272,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int listAllTeams(CommandContext<CommandSourceStack> context) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         Set<TeamData> allTeams = common().teams;
 
         if (allTeams.isEmpty()) {
@@ -278,6 +303,10 @@ public class TeamManager {
      * @see TeamData
      */
     public static int getTeamData(CommandContext<CommandSourceStack> context, String name) {
+        if (!InterlinkedCommand.canExecuteOperatorCommand(context.getSource())) {
+            return 0;
+        }
+
         TeamData data = getTeamByName(name);
 
         if (data == null) {

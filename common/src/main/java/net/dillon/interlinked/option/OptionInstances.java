@@ -11,7 +11,7 @@ public class OptionInstances {
      * @return the common options.
      */
     public static ModCommonOptions common() {
-        return ModCommonOptions.INSTANCE.getInstance();
+        return ModCommonOptions.INSTANCE.get();
     }
 
     /**

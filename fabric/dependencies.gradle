@@ -7,10 +7,7 @@ dependencies {
         changing = balm_version.contains('SNAPSHOT')
     }
 
-    implementation "net.dillon.dillonlib:dillonlib-fabric-mc26.3:unspecified"
+    implementation "net.dillon.dillonlib:dillonlib-fabric-mc${project.minecraft_version}:unspecified"
     implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
     implementation "net.litetex.mcm:dev-auth-neo:${project.devauth_neo_version}"
-
-    runtimeOnly "net.dillon.qualityofqueso:qualityofqueso-fabric-mc26.3:unspecified"
-    runtimeOnly "net.dillon.simplekeybinds:simplekeybinds-fabric-mc26.3:unspecified"
 }
