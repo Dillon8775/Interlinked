@@ -5,7 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.dillon.dillonlib.task.CommonTasks;
+import net.dillon.dillonlib.widespread.DillonsCommands;
 import net.dillon.interlinked.manager.TeamManager;
 import net.dillon.interlinked.option.DataNames;
 import net.dillon.interlinked.option.ModCommonOptions;
@@ -42,8 +42,8 @@ public class InterlinkedCommand {
      */
     public static boolean canExecuteOperatorCommand(CommandSourceStack source) {
         try {
-            if (!(CommonTasks.hasAdminPermissionsOrCommandSource(source) || isInterlinkedOperator(source.getPlayerOrException()))) {
-                CommonTasks.sendNoPermissionMessage(source);
+            if (!(DillonsCommands.hasAdminPermissionsOrCommandSource(source) || isInterlinkedOperator(source.getPlayerOrException()))) {
+                DillonsCommands.sendNoPermissionMessage(source);
                 return false;
             } else {
                 return true;
