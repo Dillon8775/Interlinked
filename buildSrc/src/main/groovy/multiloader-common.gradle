@@ -112,7 +112,7 @@ processResources {
             fabric_api_version             : fabric_api_version,
             'fabric_loader_version'        : fabric_loader_version,
             'modmenu_version'              : modmenu_version,
-            'neoforge_version'             : neoforge_version,
+            'neoforge_loader_version'      : neoforge_loader_version,
             'neoforge_loader_version_range': neoforge_loader_version_range,
     ]
 
