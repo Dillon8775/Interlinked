@@ -98,6 +98,4 @@ Command usages:
 - /interlinked delete *team_name* - deletes a team
 ---
 
-Created by Dillon8775.
-
-#### All rights reserved unless explicitly stated.
+Created by Dillon8775. All rights reserved unless explicitly stated.
