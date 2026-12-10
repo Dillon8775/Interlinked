@@ -2,10 +2,11 @@ package net.dillon.interlinked.mixin.main;
 
 import com.mojang.authlib.GameProfile;
 import net.dillon.interlinked.helper.ModConstants;
-import net.dillon.interlinked.manager.TeamManager;
+import net.dillon.interlinked.helper.ModHelper;
+import net.dillon.interlinked.helper.ModTexts;
 import net.dillon.interlinked.option.OptionInstances;
 import net.dillon.interlinked.option.TeamData;
-import net.dillon.interlinked.util.ModTexts;
+import net.dillon.interlinked.team.TeamManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -99,7 +100,7 @@ public abstract class ServerPlayerMixin extends Player {
     private void hurtOtherPlayers(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         ServerPlayer self = (ServerPlayer) (Object) this;
 
-        if (!cir.getReturnValueZ() || TeamManager.isSyncing(self)) {
+        if (!cir.getReturnValueZ() || ModHelper.isSyncing(self)) {
             return;
         }
 
@@ -172,11 +173,11 @@ public abstract class ServerPlayerMixin extends Player {
 
             // Ensure leader has glowing
             if (!leaderPlayer.hasEffect(MobEffects.GLOWING)) {
-                TeamManager.addGlowingEffectIfNotNull(leaderPlayer);
+                ModHelper.addGlowingEffectIfNotNull(leaderPlayer);
             }
 
             // Ensure leaders game mode is valid
-            boolean isLeaderValidGameMode = TeamManager.isValidGameMode(leaderPlayer);
+            boolean isLeaderValidGameMode = ModHelper.isValidGameMode(leaderPlayer);
             if (!isLeaderValidGameMode) {
                 continue;
             }
@@ -195,7 +196,7 @@ public abstract class ServerPlayerMixin extends Player {
                     || (self.level().dimension() != leaderPlayer.level().dimension());
             if (data.teleLink
                     && !leaderPlayer.isDeadOrDying()
-                    && TeamManager.isValidGameMode(self)
+                    && ModHelper.isValidGameMode(self)
                     && !playerName.equals(leaderPlayer.getScoreboardName())
                     && awayFromLeader) {
 

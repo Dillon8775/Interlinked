@@ -1,7 +1,8 @@
-package net.dillon.interlinked.manager;
+package net.dillon.interlinked.team;
 
 import com.mojang.brigadier.context.CommandContext;
 import net.dillon.interlinked.command.InterlinkedCommand;
+import net.dillon.interlinked.helper.ModHelper;
 import net.dillon.interlinked.option.DataNames;
 import net.dillon.interlinked.option.ModCommonOptions;
 import net.dillon.interlinked.option.OptionInstances;
@@ -10,12 +11,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -28,32 +27,6 @@ import static net.dillon.interlinked.option.OptionInstances.updateCommon;
  * Manages {@link TeamData}.
  */
 public class TeamManager {
-    private static final ThreadLocal<Set<UUID>> SYNCING_PLAYERS = ThreadLocal.withInitial(HashSet::new);
-
-    /**
-     * @return if this player is syncing with another player.
-     */
-    public static boolean isSyncing(ServerPlayer player) {
-        return SYNCING_PLAYERS.get().contains(player.getUUID());
-    }
-
-    /**
-     * @return if the player's game mode is valid for modification team members.
-     */
-    public static boolean isValidGameMode(ServerPlayer serverPlayer) {
-        return serverPlayer.gameMode().isSurvival();
-    }
-
-    /**
-     * Adds a glowing effect to a player if they aren't null.
-     */
-    public static void addGlowingEffectIfNotNull(ServerPlayer serverPlayer) {
-        if (serverPlayer == null) {
-            return;
-        }
-
-        serverPlayer.addEffect(new MobEffectInstance(MobEffects.GLOWING, -1, 0, false, false));
-    }
 
     /**
      * @return if a player is an {@code Interlinked Operator}.
@@ -109,7 +82,7 @@ public class TeamManager {
             return;
         }
 
-        Set<UUID> syncing = SYNCING_PLAYERS.get();
+        Set<UUID> syncing = ModHelper.syncingPlayers().get();
 
         if (!syncing.add(serverPlayer.getUUID())) {
             return;
@@ -144,7 +117,7 @@ public class TeamManager {
             syncing.remove(serverPlayer.getUUID());
 
             if (syncing.isEmpty()) {
-                SYNCING_PLAYERS.remove();
+                ModHelper.syncingPlayers().remove();
             }
         }
     }
@@ -190,7 +163,7 @@ public class TeamManager {
             }
         });
 
-        addGlowingEffectIfNotNull(getTeamLeader(data, context.getSource().getLevel()));
+        ModHelper.addGlowingEffectIfNotNull(getTeamLeader(data, context.getSource().getLevel()));
 
         return 1;
     }
@@ -209,6 +182,10 @@ public class TeamManager {
             if (team == null) {
                 context.getSource().sendFailure(Component.literal("No team with that name was found."));
             } else {
+                ServerPlayer leader = TeamManager.getTeamLeader(team, context.getSource().getLevel());
+                if (leader != null) {
+                    leader.removeEffect(MobEffects.GLOWING);
+                }
                 common.teams.remove(team);
                 context.getSource().sendSuccess(() -> Component.literal("Team \"" + name + "\" was deleted."), true);
             }
@@ -247,7 +224,7 @@ public class TeamManager {
             String leader = (String) value;
             data.setLeader(leader);
             ServerPlayer newLeader = TeamManager.getPlayerByName(serverLevel, leader);
-            addGlowingEffectIfNotNull(newLeader);
+            ModHelper.addGlowingEffectIfNotNull(newLeader);
 
             argumentMessage = DataNames.LEADER.getName();
 

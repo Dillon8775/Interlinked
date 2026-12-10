@@ -1,4 +1,4 @@
-package net.dillon.interlinked.util;
+package net.dillon.interlinked.helper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

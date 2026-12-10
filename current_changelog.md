@@ -1,1 +1,1 @@
-# Version 0.2.0 | Road toward Initial Relelase
+# Version 0.2.0 | Road toward Initial Release

@@ -1,6 +1,7 @@
 package net.dillon.interlinked.mixin.main;
 
-import net.dillon.interlinked.manager.TeamManager;
+import net.dillon.interlinked.helper.ModHelper;
+import net.dillon.interlinked.team.TeamManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -45,7 +46,7 @@ public abstract class LivingEntityMixin extends Entity {
             return;
         }
 
-        if (TeamManager.isSyncing(self)) {
+        if (ModHelper.isSyncing(self)) {
             return;
         }
 

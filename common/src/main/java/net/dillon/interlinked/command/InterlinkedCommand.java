@@ -6,10 +6,10 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.dillon.dillonlib.widespread.DillonsCommands;
-import net.dillon.interlinked.manager.TeamManager;
+import net.dillon.interlinked.helper.ModTexts;
 import net.dillon.interlinked.option.DataNames;
 import net.dillon.interlinked.option.ModCommonOptions;
-import net.dillon.interlinked.util.ModTexts;
+import net.dillon.interlinked.team.TeamManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.BooleanArgument;
@@ -24,8 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.dillon.interlinked.manager.TeamManager.*;
 import static net.dillon.interlinked.option.OptionInstances.common;
+import static net.dillon.interlinked.team.TeamManager.*;
 
 public class InterlinkedCommand {
     private static final String targetArgument = "target";
