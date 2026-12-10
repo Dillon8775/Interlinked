@@ -160,38 +160,29 @@ public class InterlinkedCommand {
             LiteralArgumentBuilder<CommandSourceStack> branch = Commands.literal(dataName.getId());
 
             switch (dataName) {
-                case LEADER -> branch.then(targetPlayer())
-                        .executes(context -> {
-                            modifyTeamData(
-                                    context,
-                                    getTeamName(context),
-                                    dataName.getId(),
-                                    EntityArgument.getPlayer(context, targetArgument).getScoreboardName()
-                            );
-                            return 1;
-                        });
+                case LEADER -> branch.then(targetPlayer()
+                        .executes(context -> modifyTeamData(
+                                context,
+                                getTeamName(context),
+                                dataName.getId(),
+                                EntityArgument.getPlayer(context, targetArgument).getScoreboardName()
+                        )));
 
-                case TELE_LINK_DISTANCE -> branch.then(teleLinkDistance())
-                        .executes(context -> {
-                            modifyTeamData(
-                                    context,
-                                    getTeamName(context),
-                                    dataName.getId(),
-                                    getTeleLinkDistance(context)
-                            );
-                            return 1;
-                        });
+                case TELE_LINK_DISTANCE -> branch.then(teleLinkDistance()
+                        .executes(context -> modifyTeamData(
+                                context,
+                                getTeamName(context),
+                                dataName.getId(),
+                                getTeleLinkDistance(context)
+                        )));
 
                 default -> branch.then(Commands.argument("value", BooleanArgument.bool())
-                        .executes(context -> {
-                            modifyTeamData(
-                                    context,
-                                    getTeamName(context),
-                                    dataName.getId(),
-                                    BooleanArgument.getBool(context, "value")
-                            );
-                            return 1;
-                        }));
+                        .executes(context -> modifyTeamData(
+                                context,
+                                getTeamName(context),
+                                dataName.getId(),
+                                BooleanArgument.getBool(context, "value")
+                        )));
             }
 
             arguments.add(branch);

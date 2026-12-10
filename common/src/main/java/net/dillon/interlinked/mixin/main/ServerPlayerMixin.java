@@ -1,19 +1,25 @@
 package net.dillon.interlinked.mixin.main;
 
 import com.mojang.authlib.GameProfile;
+import net.dillon.interlinked.helper.ModConstants;
+import net.dillon.interlinked.manager.TeamManager;
+import net.dillon.interlinked.option.OptionInstances;
 import net.dillon.interlinked.option.TeamData;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
+import net.dillon.interlinked.util.ModTexts;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,11 +28,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
-
-import static net.dillon.interlinked.helper.ModConstants.MOD_ID;
-import static net.dillon.interlinked.manager.TeamManager.getTeamLeader;
-import static net.dillon.interlinked.option.OptionInstances.common;
+import java.util.Set;
 
 /**
  * Implements basic logic for interlinked players.
@@ -35,9 +39,16 @@ import static net.dillon.interlinked.option.OptionInstances.common;
 public abstract class ServerPlayerMixin extends Player {
     @Shadow
     public abstract void teleportTo(double x, double y, double z);
+
+    @Shadow
+    public abstract GameType gameMode();
+
+    @Shadow
+    @Final
+    private MinecraftServer server;
     @Unique
     private static final Identifier HEART_PER_PLAYER = Identifier.fromNamespaceAndPath(
-            MOD_ID,
+            ModConstants.MOD_ID,
             "heart_per_player"
     );
 
@@ -51,10 +62,10 @@ public abstract class ServerPlayerMixin extends Player {
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     private void cancelFriendlyFire(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         // Get this player name
-        ServerPlayer self = (ServerPlayer)(Object)this;
+        ServerPlayer self = (ServerPlayer) (Object) this;
         String selfName = self.getScoreboardName();
 
-        for (TeamData data : common().teams) {
+        for (TeamData data : OptionInstances.common().teams) {
             // Continue to next statement if friendly fire isn't enabled
             if (!data.friendlyFire) {
                 return;
@@ -74,11 +85,31 @@ public abstract class ServerPlayerMixin extends Player {
 
                 // Cancel out damage from attacker if they are both on the same team and friendly fire is enabled
                 if (players.contains(attackerName)) {
-                    attackerPlayer.sendOverlayMessage(Component.literal("You cannot attack this player!").withStyle(ChatFormatting.RED));
+                    attackerPlayer.sendOverlayMessage(ModTexts.ATTACK_FRIENDLY_FIRE);
                     cir.cancel();
                 }
             }
         }
+    }
+
+    /**
+     * Hurts all other players on a team.
+     */
+    @Inject(method = "hurtServer", at = @At("RETURN"))
+    private void hurtOtherPlayers(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+        ServerPlayer self = (ServerPlayer) (Object) this;
+
+        if (!cir.getReturnValueZ() || TeamManager.isSyncing(self)) {
+            return;
+        }
+
+        TeamManager.sendToEachPlayer(self, teamPlayer ->
+                teamPlayer.hurtServer(
+                        level,
+                        source,
+                        self.isDeadOrDying() ? Float.MAX_VALUE : damage
+                )
+        );
     }
 
     /**
@@ -93,45 +124,97 @@ public abstract class ServerPlayerMixin extends Player {
             return;
         }
 
-        // Get player name
-        String playerName = this.getScoreboardName();
+        // Get self
+        ServerPlayer self = (ServerPlayer) (Object) this;
 
-        for (TeamData data : common().teams) {
+        // Get player name
+        String playerName = self.getScoreboardName();
+
+        // Get player attributes
+        boolean onTeam = false;
+        AttributeInstance maxHealth = self.getAttribute(Attributes.MAX_HEALTH);
+
+        for (TeamData data : OptionInstances.common().teams) {
             List<String> players = data.players;
 
             // HeartPerPlayer logic
-            AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
             if (data.heartPerPlayer) {
+                // Determine the amount of team members online
+                List<ServerPlayer> teamMembersOnline = new ArrayList<>();
+                data.players.forEach(teamPlayerName -> {
+                    ServerPlayer teamPlayer = TeamManager.getPlayerByName(serverLevel, teamPlayerName);
+                    // If player is not null (meaning they are online), add to list
+                    if (teamPlayer != null) {
+                        teamMembersOnline.add(teamPlayer);
+                    }
+                });
+
+                // Update max health for each player accordingly
                 maxHealth.addOrUpdateTransientModifier(new AttributeModifier(
                         HEART_PER_PLAYER,
-                        players.size() * 2.0,
+                        teamMembersOnline.size() * 2.0,
                         AttributeModifier.Operation.ADD_VALUE
                 ));
-            } else {
-                maxHealth.removeModifier(HEART_PER_PLAYER);
             }
 
             // Cancel out if player isn't in team because it won't work otherwise
             if (!players.contains(playerName)) {
                 continue;
+            } else { // Otherwise, set on team to true
+                onTeam = data.heartPerPlayer;
             }
 
             // Team Leader logic
-            ServerPlayer leaderPlayer = getTeamLeader(data, serverLevel);
+            ServerPlayer leaderPlayer = TeamManager.getTeamLeader(data, serverLevel);
             if (leaderPlayer == null) {
-                return;
+                continue;
             }
 
-            // Health link logic
-            if (data.healthLink) {
-                this.setHealth(leaderPlayer.getHealth());
+            // Ensure leader has glowing
+            if (!leaderPlayer.hasEffect(MobEffects.GLOWING)) {
+                TeamManager.addGlowingEffectIfNotNull(leaderPlayer);
+            }
+
+            // Ensure leaders game mode is valid
+            boolean isLeaderValidGameMode = TeamManager.isValidGameMode(leaderPlayer);
+            if (!isLeaderValidGameMode) {
+                continue;
+            }
+
+            // Safe-guard health
+            if (data.healthLink
+                    && !self.isDeadOrDying()
+                    && !leaderPlayer.isDeadOrDying()
+                    && self.getHealth() != leaderPlayer.getHealth()) {
+                self.setHealth(leaderPlayer.getHealth());
             }
 
             // Tele-Link logic (ensure player is not the leader)
             int teleLinkDistance = data.teleLinkDistance * data.teleLinkDistance;
-            if (!playerName.equals(leaderPlayer.getScoreboardName()) && data.teleLink && this.distanceToSqr(leaderPlayer) >= teleLinkDistance) {
-                this.teleportTo(leaderPlayer.getX(), leaderPlayer.getY(), leaderPlayer.getZ());
+            boolean awayFromLeader = self.distanceToSqr(leaderPlayer) >= teleLinkDistance
+                    || (self.level().dimension() != leaderPlayer.level().dimension());
+            if (data.teleLink
+                    && !leaderPlayer.isDeadOrDying()
+                    && TeamManager.isValidGameMode(self)
+                    && !playerName.equals(leaderPlayer.getScoreboardName())
+                    && awayFromLeader) {
+
+                self.teleportTo(
+                        leaderPlayer.level(),
+                        leaderPlayer.getX(),
+                        leaderPlayer.getY(),
+                        leaderPlayer.getZ(),
+                        Set.of(),
+                        self.getYRot(),
+                        self.getXRot(),
+                        false
+                );
             }
+        }
+
+        // Remove modifier if the player is not on a team
+        if (!onTeam) {
+            maxHealth.removeModifier(HEART_PER_PLAYER);
         }
     }
 }

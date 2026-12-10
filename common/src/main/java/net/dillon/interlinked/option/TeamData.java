@@ -1,5 +1,6 @@
 package net.dillon.interlinked.option;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,7 +36,7 @@ public class TeamData {
     ) {
        this.name = name;
        this.leader = playerLeader;
-       this.players = players;
+       this.players = new ArrayList<>(players);
        this.teleLink = teleLink;
        this.teleLinkDistance = teleportDistance;
        this.healthLink = healthLink;
