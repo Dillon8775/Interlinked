@@ -1,4 +1,4 @@
-package net.dillon.interlinked.mixin.main;
+package net.dillon.interlinked.mixin;
 
 import net.dillon.interlinked.helper.ModHelper;
 import net.dillon.interlinked.team.TeamManager;
@@ -14,6 +14,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Implements damage, dying and healing logic for Interlinked players.
+ */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
 
@@ -26,7 +29,7 @@ public abstract class LivingEntityMixin extends Entity {
      */
     @Inject(method = "heal", at = @At("TAIL"))
     private void healOtherPlayers(final float heal, CallbackInfo ci) {
-        TeamManager.sendToEachPlayer((LivingEntity) (Object)this, serverPlayer -> serverPlayer.heal(heal));
+        TeamManager.sendToEachPlayer((LivingEntity) (Object)this, teamPlayer -> teamPlayer.heal(heal));
     }
 
     /**
@@ -34,7 +37,7 @@ public abstract class LivingEntityMixin extends Entity {
      */
     @Inject(method = "healNaturally", at = @At("TAIL"))
     private void healOtherPlayersNaturally(final float heal, CallbackInfo ci) {
-        TeamManager.sendToEachPlayer((LivingEntity) (Object)this, serverPlayer -> serverPlayer.healNaturally(heal));
+        TeamManager.sendToEachPlayer((LivingEntity) (Object)this, teamPlayer -> teamPlayer.healNaturally(heal));
     }
 
     /**

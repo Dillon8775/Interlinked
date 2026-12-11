@@ -1,6 +1,10 @@
 package net.dillon.interlinked.helper;
 
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -13,6 +17,20 @@ import java.util.UUID;
  */
 public class ModHelper {
     private static final ThreadLocal<Set<UUID>> SYNCING_PLAYERS = ThreadLocal.withInitial(HashSet::new);
+
+    /**
+     * @return the {@link PlayerList} from a command context.
+     */
+    public static PlayerList getPlayerListFromContext(CommandContext<CommandSourceStack> context) {
+        return getPlayerListFromLevel(context.getSource().getLevel());
+    }
+
+    /**
+     * @return the {@link PlayerList} from a server level.
+     */
+    public static PlayerList getPlayerListFromLevel(ServerLevel serverLevel) {
+        return serverLevel.getServer().getPlayerList();
+    }
 
     /**
      * @return the current list of syncing players.

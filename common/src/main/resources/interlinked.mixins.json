@@ -3,8 +3,9 @@
   "package": "net.dillon.interlinked.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "main.LivingEntityMixin",
-    "main.ServerPlayerMixin"
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "ServerPlayerMixin"
   ],
   "client": [
   ],

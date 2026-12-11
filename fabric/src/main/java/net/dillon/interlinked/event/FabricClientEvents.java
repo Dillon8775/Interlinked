@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 @Environment(EnvType.CLIENT)
 public class FabricClientEvents {
 
-    public static void registerConnectionChecks() {
+    public static void registerClientEvents() {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             ClientEvents.onPlayerJoin(handler.getConnection(), client.player);
         });

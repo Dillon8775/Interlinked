@@ -2,6 +2,7 @@ package net.dillon.interlinked.main;
 
 import net.dillon.dillonlib.core.DillonLibModReferences;
 import net.dillon.dillonlib.task.CommonTasks;
+import net.dillon.interlinked.helper.ModConstants;
 import net.dillon.interlinked.platform.InterlinkedPlatforms;
 import net.dillon.interlinked.platform.ModReferences;
 import net.minecraft.client.player.LocalPlayer;
@@ -33,7 +34,7 @@ public class ClientEvents {
                                     Style.EMPTY
                                             .withClickEvent(
                                                     new ClickEvent.OpenUrl(
-                                                            URI.create("https://modrinth.com/mod/sharedinv")
+                                                            URI.create(ModConstants.SHARED_INV_MOD_LINK)
                                                     )
                                             )
                             )

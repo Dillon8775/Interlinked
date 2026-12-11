@@ -1,7 +1,6 @@
 {
   "interlinked": "Interlinked",
-  "interlinked.title.tooltip": "Configure Interlinked settings.",
-  "interlinked.title.menu": "Interlinked Main Menu",
-  "interlinked.gui.update_available": "A newer version of Interlinked is available",
-  "interlinked.link_inventories": "To link player inventories, download Shared Inventory: https://modrinth.com/mod/sharedinv"
+  "interlinked.link_inventories": "To link player inventories, download Shared Inventory: https://modrinth.com/mod/sharedinv",
+
+  "death.fell.accident.water": "Water couldn't save you from your team mate! (death.fell.accident.water)"
 }

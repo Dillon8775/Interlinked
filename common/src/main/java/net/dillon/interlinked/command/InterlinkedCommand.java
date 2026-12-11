@@ -6,7 +6,6 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.dillon.dillonlib.widespread.DillonsCommands;
-import net.dillon.interlinked.helper.ModTexts;
 import net.dillon.interlinked.option.DataNames;
 import net.dillon.interlinked.option.ModCommonOptions;
 import net.dillon.interlinked.team.TeamManager;
@@ -24,18 +23,25 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.List;
 
+import static net.dillon.interlinked.helper.ModTexts.*;
+import static net.dillon.interlinked.option.DataNames.*;
 import static net.dillon.interlinked.option.OptionInstances.common;
 import static net.dillon.interlinked.team.TeamManager.*;
+import static net.minecraft.commands.arguments.BooleanArgument.getBool;
 
 public class InterlinkedCommand {
     private static final String targetArgument = "target";
-    private static final String teamNameArgument = "team_name";
-    private static final String playerLeaderArgument = "player_leader";
-    private static final String teleLinkArgument = "tele_link";
-    private static final String teleLinkDistanceArgument = "tele_link_distance";
-    private static final String healthLinkArgument = "health_link";
-    private static final String heartPerPlayerArgument = "heart_per_player";
-    private static final String friendlyFlightArgument = "friendly_flight_argument";
+    private static final String teamNameArgument = stringArgument(TEAM_NAME);
+    private static final String newTeamNameArgument = "New Team Name (string)";
+    private static final String teamLeaderArgument = DataNames.TEAM_LEADER.getName();
+    private static final String swapLeadersArgument = booleanArgument(DataNames.SWAP_LEADERS);
+    private static final String timeUntilSwapLeadersArgument = DataNames.TIME_UNTIL_SWAP_LEADERS.getName() + " (minutes)";
+    private static final String teleLinkArgument = booleanArgument(DataNames.TELE_LINK);
+    private static final String teleLinkDistanceArgument = DataNames.TELE_LINK_DISTANCE.getName() + " (blocks)";
+    private static final String healthLinkArgument = booleanArgument(DataNames.HEALTH_LINK);
+    private static final String giveExtraHeartPerPlayerArgument = booleanArgument(DataNames.GIVE_EXTRA_HEART_PER_PLAYER);
+    private static final String friendlyFlightArgument = booleanArgument(DataNames.FRIENDLY_FIRE);
+    private static final String keepInventoryArgument = booleanArgument(DataNames.KEEP_INVENTORY);
 
     /**
      * @return if a player can execute an operator command.
@@ -91,6 +97,13 @@ public class InterlinkedCommand {
     }
 
     /**
+     * @return a created new team name argument.
+     */
+    private static RequiredArgumentBuilder<CommandSourceStack, String> newTeamName() {
+        return Commands.argument(newTeamNameArgument, StringArgument.string());
+    }
+
+    /**
      * @return a created team name argument.
      */
     private static RequiredArgumentBuilder<CommandSourceStack, String> teamName() {
@@ -104,7 +117,7 @@ public class InterlinkedCommand {
         RequiredArgumentBuilder<CommandSourceStack, String> command = Commands.argument(teamNameArgument, StringArgument.string());
         if (!create) {
             command.suggests(SuggestionProviders.serverOnly((minecraftServer, commandContext, builder) -> {
-                common().teams.forEach(team -> builder.suggest(team.name));
+                common().teams.forEach(team -> builder.suggest(team.getTeamName()));
                 return builder.buildFuture();
             }));
         }
@@ -126,6 +139,13 @@ public class InterlinkedCommand {
     }
 
     /**
+     * @return a created time until swpa leaders argument.
+     */
+    private static RequiredArgumentBuilder<CommandSourceStack, Integer> timeUntilSwapLeaders() {
+        return Commands.argument(timeUntilSwapLeadersArgument, IntegerArgument.integer(1, 1440));
+    }
+
+    /**
      * @return the passed team name argument.
      */
     private static String getTeamName(CommandContext<CommandSourceStack> context) {
@@ -133,21 +153,35 @@ public class InterlinkedCommand {
     }
 
     /**
-     * @return the passed team name argument.
+     * @return the passed new team name argument.
+     */
+    private static String getNewTeamName(CommandContext<CommandSourceStack> context) {
+        return StringArgument.getString(context, newTeamNameArgument);
+    }
+
+    /**
+     * @return the passed tele link distance argument.
      */
     private static Integer getTeleLinkDistance(CommandContext<CommandSourceStack> context) {
         return IntegerArgument.getInteger(context, teleLinkDistanceArgument);
     }
 
     /**
+     * @return the passed time until swap leaders argument.
+     */
+    private static Integer getTimeUntilSwapLeaders(CommandContext<CommandSourceStack> context) {
+        return IntegerArgument.getInteger(context, timeUntilSwapLeadersArgument);
+    }
+
+    /**
      * Adds all data arguments to the list.
      */
-    private static RequiredArgumentBuilder<CommandSourceStack, String> addDataArguments(RequiredArgumentBuilder<CommandSourceStack, String> teamArgument) {
+    private static RequiredArgumentBuilder<CommandSourceStack, String> addDataArguments(RequiredArgumentBuilder<CommandSourceStack, String> teamNameArgument) {
         for (LiteralArgumentBuilder<CommandSourceStack> argument : setDataArguments()) {
-            teamArgument.then(argument);
+            teamNameArgument.then(argument);
         }
 
-        return teamArgument;
+        return teamNameArgument;
     }
 
     /**
@@ -160,7 +194,15 @@ public class InterlinkedCommand {
             LiteralArgumentBuilder<CommandSourceStack> branch = Commands.literal(dataName.getId());
 
             switch (dataName) {
-                case LEADER -> branch.then(targetPlayer()
+                case TEAM_NAME -> branch.then(newTeamName()
+                        .executes(context -> modifyTeamData(
+                                context,
+                                getTeamName(context),
+                                dataName.getId(),
+                                getNewTeamName(context)
+                        )));
+
+                case TEAM_LEADER -> branch.then(targetPlayer()
                         .executes(context -> modifyTeamData(
                                 context,
                                 getTeamName(context),
@@ -176,12 +218,20 @@ public class InterlinkedCommand {
                                 getTeleLinkDistance(context)
                         )));
 
+                case TIME_UNTIL_SWAP_LEADERS -> branch.then(timeUntilSwapLeaders()
+                        .executes(context -> modifyTeamData(
+                                context,
+                                getTeamName(context),
+                                dataName.getId(),
+                                getTimeUntilSwapLeaders(context)
+                        )));
+
                 default -> branch.then(Commands.argument("value", BooleanArgument.bool())
                         .executes(context -> modifyTeamData(
                                 context,
                                 getTeamName(context),
                                 dataName.getId(),
-                                BooleanArgument.getBool(context, "value")
+                                getBool(context, "value")
                         )));
             }
 
@@ -200,6 +250,10 @@ public class InterlinkedCommand {
                         .then(
                                 Commands.literal("list_all_teams")
                                         .executes(TeamManager::listAllTeams)
+                        )
+                        .then(
+                                Commands.literal("disband_all_teams")
+                                        .executes(TeamManager::disbandAllTeams)
                         )
                         .then(
                                 Commands.literal("set")
@@ -303,31 +357,37 @@ public class InterlinkedCommand {
                                         .then(
                                                 teamName(true)
                                                         .then(
-                                                                Commands.argument(playerLeaderArgument, EntityArgument.player())
+                                                                Commands.argument(teamLeaderArgument, EntityArgument.player())
                                                                         .then(
-                                                                                Commands.argument(teleLinkArgument, BooleanArgument.bool())
+                                                                                Commands.argument(swapLeadersArgument, BooleanArgument.bool())
                                                                                         .then(
-                                                                                                teleLinkDistance()
+                                                                                                Commands.argument(teleLinkArgument, BooleanArgument.bool())
                                                                                                         .then(
-                                                                                                                Commands.argument(healthLinkArgument, BooleanArgument.bool())
+                                                                                                                teleLinkDistance()
                                                                                                                         .then(
-                                                                                                                                Commands.argument(heartPerPlayerArgument, BooleanArgument.bool())
+                                                                                                                                Commands.argument(healthLinkArgument, BooleanArgument.bool())
                                                                                                                                         .then(
-                                                                                                                                                Commands.argument(friendlyFlightArgument, BooleanArgument.bool())
-                                                                                                                                                        .executes(context ->
-                                                                                                                                                                createTeam(
-                                                                                                                                                                        context,
-                                                                                                                                                                        getTeamName(context),
-                                                                                                                                                                        EntityArgument.getPlayer(context, playerLeaderArgument).getScoreboardName(),
-                                                                                                                                                                        List.of(
-                                                                                                                                                                                EntityArgument.getPlayer(context, playerLeaderArgument).getScoreboardName()
-                                                                                                                                                                        ),
-                                                                                                                                                                        BooleanArgument.getBool(context, teleLinkArgument),
-                                                                                                                                                                        getTeleLinkDistance(context),
-                                                                                                                                                                        BooleanArgument.getBool(context, healthLinkArgument),
-                                                                                                                                                                        BooleanArgument.getBool(context, heartPerPlayerArgument),
-                                                                                                                                                                        BooleanArgument.getBool(context, friendlyFlightArgument)
-                                                                                                                                                                )
+                                                                                                                                                Commands.argument(giveExtraHeartPerPlayerArgument, BooleanArgument.bool())
+                                                                                                                                                        .then(
+                                                                                                                                                                Commands.argument(friendlyFlightArgument, BooleanArgument.bool())
+                                                                                                                                                                        .then(
+                                                                                                                                                                                Commands.argument(keepInventoryArgument, BooleanArgument.bool())
+                                                                                                                                                                                        .executes(context ->
+                                                                                                                                                                                                createTeam(
+                                                                                                                                                                                                        context,
+                                                                                                                                                                                                        new ArrayList<>(List.of(EntityArgument.getPlayer(context, teamLeaderArgument).getScoreboardName())),
+                                                                                                                                                                                                        getTeamName(context),
+                                                                                                                                                                                                        EntityArgument.getPlayer(context, teamLeaderArgument).getScoreboardName(),
+                                                                                                                                                                                                        getBool(context, swapLeadersArgument),
+                                                                                                                                                                                                        getBool(context, teleLinkArgument),
+                                                                                                                                                                                                        getTeleLinkDistance(context),
+                                                                                                                                                                                                        getBool(context, healthLinkArgument),
+                                                                                                                                                                                                        getBool(context, giveExtraHeartPerPlayerArgument),
+                                                                                                                                                                                                        getBool(context, friendlyFlightArgument),
+                                                                                                                                                                                                        getBool(context, keepInventoryArgument)
+                                                                                                                                                                                                )
+                                                                                                                                                                                        )
+                                                                                                                                                                        )
                                                                                                                                                         )
                                                                                                                                         )
                                                                                                                         )
@@ -338,37 +398,5 @@ public class InterlinkedCommand {
                                         )
                         )
         );
-    }
-
-    /**
-     * Warns that a player is {@code already an Interlinked operator}.
-     */
-    private static Component alreadyExists(ServerPlayer player) {
-        return ModTexts.getPlayerName(player).copy()
-                .append(" is already an interlinked operator.");
-    }
-
-    /**
-     * Warns that a player is {@code not an Interlinked operator}.
-     */
-    private static Component doesntExist(ServerPlayer player) {
-        return ModTexts.getPlayerName(player).copy()
-                .append(" it not an interlinked operator.");
-    }
-
-    /**
-     * Successfully {@code adds} a player as an Interlinked operator.
-     */
-    private static Component addOpSuccess(ServerPlayer player) {
-        return ModTexts.getPlayerName(player).copy()
-                .append(" has been added as a interlinked operator.");
-    }
-
-    /**
-     * Successfully {@code removes} a player as an Interlinked operator.
-     */
-    private static Component removeOpSuccess(ServerPlayer player) {
-        return ModTexts.getPlayerName(player).copy()
-                .append(" has been removed as a interlinked operator.");
     }
 }

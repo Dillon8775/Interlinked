@@ -18,4 +18,5 @@ public class ModConstants {
     );
     public static final Logger LOGGER = LoggerFactory.getLogger("Simple Keybinds");
     public static final Identifier LOGO = Identifier.fromNamespaceAndPath("interlinked", "interlinked");
+    public static final String SHARED_INV_MOD_LINK = "https://modrinth.com/mod/sharedinv";
 }
