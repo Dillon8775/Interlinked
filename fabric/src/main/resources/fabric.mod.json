@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}+${mc_version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "Dillon8775",
+    "MannyQUESO"
+  ],
+  "contact": {
+    "homepage": "${homepage}",
+    "sources": "${sources}",
+    "issues": "${issues}"
+  },
+  "license": "${license}",
+  "icon": "${logo}.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "net.dillon.examplemod.ClientExampleMod"
+    ],
+    "server": [
+      "net.dillon.examplemod.ServerExampleMod"
+    ],
+    "main": [
+      "net.dillon.examplemod.ExampleMod"
+    ],
+    "modmenu": [
+      "net.dillon.examplemod.impl.ModMenuImpl"
+    ]
+  },
+  "mixins": [
+    "examplemod.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "${minecraft_version_range}",
+    "java": ">=${java_version}",
+    "fabric-api": "*",
+    "balm-fabric": ">=${balm_version}",
+    "dillonlib": ">=${dillonlib_version}"
+  }
+}
