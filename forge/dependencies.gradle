@@ -1,0 +1,12 @@
+dependencies {
+    implementation(fg.deobf(libs.balmCommon)) {
+        changing = libs.versions.balm.get().contains("SNAPSHOT")
+    }
+    implementation(fg.deobf(libs.balmForge)) {
+        changing = libs.versions.balm.get().contains("SNAPSHOT")
+        exclude group: "net.blay09.mods", module: "shared-bridge"
+    }
+    implementation(fg.deobf(libs.kumaForge))
+
+    implementation(fg.deobf("dev.isxander:yet-another-config-lib:${project.yacl_version}-forge"))
+}
