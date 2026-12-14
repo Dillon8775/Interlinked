@@ -71,7 +71,6 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.changelog = rootProject.file("${changelog_file}").text
         mainFile.addRequirement("fabric-api")
         mainFile.addRequirement("balm")
-        mainFile.addRequirement("yacl")
         def supportedVersions = supported_mc_versions
                 .split(",")
                 .collect { it.trim() }
@@ -103,7 +102,6 @@ modrinth {
     dependencies {
         required.project "fabric-api"
         required.project "balm"
-        required.project "yacl"
     }
 }
 
