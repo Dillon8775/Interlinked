@@ -66,7 +66,7 @@ public abstract class MinecraftServerMixin {
                     String newTeamLeader;
 
                     if (leaderIndex == -1 || leaderIndex == onlineTeamPlayers.size() - 1) {
-                        newTeamLeader = onlineTeamPlayers.getFirst();
+                        newTeamLeader = onlineTeamPlayers.get(0);
                     } else {
                         newTeamLeader = onlineTeamPlayers.get(leaderIndex + 1);
                     }

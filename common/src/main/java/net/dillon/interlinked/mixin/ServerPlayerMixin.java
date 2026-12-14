@@ -8,7 +8,6 @@ import net.dillon.interlinked.option.OptionInstances;
 import net.dillon.interlinked.team.Team;
 import net.dillon.interlinked.team.TeamManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,9 +27,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static net.dillon.interlinked.helper.ModHelper.getPlayerListFromLevel;
 
@@ -41,10 +42,16 @@ import static net.dillon.interlinked.helper.ModHelper.getPlayerListFromLevel;
 public abstract class ServerPlayerMixin extends Player {
     @Shadow
     public abstract void teleportTo(double x, double y, double z);
+
+    /**
+     * 1.20.1 attribute modifiers are keyed by {@link UUID} instead of a ResourceLocation,
+     * so a stable UUID is derived from the modifier name to keep it identical across sessions.
+     */
     @Unique
-    private static final ResourceLocation HEART_PER_PLAYER = ResourceLocation.fromNamespaceAndPath(
-            ModConstants.MOD_ID,
-            "heart_per_player"
+    private static final String HEART_PER_PLAYER_NAME = ModConstants.MOD_ID + ":heart_per_player";
+    @Unique
+    private static final UUID HEART_PER_PLAYER_ID = UUID.nameUUIDFromBytes(
+            HEART_PER_PLAYER_NAME.getBytes(StandardCharsets.UTF_8)
     );
 
     public ServerPlayerMixin(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
@@ -176,11 +183,22 @@ public abstract class ServerPlayerMixin extends Player {
                 });
 
                 // Update max health for each player accordingly
-                maxHealth.addOrUpdateTransientModifier(new AttributeModifier(
-                        HEART_PER_PLAYER,
-                        teamMembersOnline.size() * 2.0,
-                        AttributeModifier.Operation.ADD_VALUE
-                ));
+                // (1.20.1 has no addOrUpdateTransientModifier: replace the modifier only when its value changes,
+                // since addTransientModifier throws if a modifier with the same UUID is already present)
+                double extraHealth = teamMembersOnline.size() * 2.0;
+                AttributeModifier existing = maxHealth.getModifier(HEART_PER_PLAYER_ID);
+                if (existing == null || existing.getAmount() != extraHealth) {
+                    if (existing != null) {
+                        maxHealth.removeModifier(HEART_PER_PLAYER_ID);
+                    }
+                    maxHealth.addTransientModifier(new AttributeModifier(
+                            HEART_PER_PLAYER_ID,
+                            HEART_PER_PLAYER_NAME,
+                            extraHealth,
+                            AttributeModifier.Operation.ADDITION
+                    ));
+                    clampHealthToMax(self);
+                }
             }
 
             // Cancel out if player isn't in team because it won't work otherwise
@@ -239,8 +257,21 @@ public abstract class ServerPlayerMixin extends Player {
         }
 
         // Remove modifier if the player is not on a team
-        if (!onTeam) {
-            maxHealth.removeModifier(HEART_PER_PLAYER);
+        if (!onTeam && maxHealth.getModifier(HEART_PER_PLAYER_ID) != null) {
+            maxHealth.removeModifier(HEART_PER_PLAYER_ID);
+            clampHealthToMax(self);
+        }
+    }
+
+    /**
+     * 1.20.1 does not clamp current health when max health drops (1.21 does this in
+     * {@code LivingEntity#refreshDirtyAttributes}), so the player would keep the extra hearts
+     * and the HUD would still draw them. Clamp manually after changing the modifier.
+     */
+    @Unique
+    private static void clampHealthToMax(ServerPlayer player) {
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
         }
     }
 }

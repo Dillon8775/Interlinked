@@ -10,6 +10,6 @@ import org.slf4j.LoggerFactory;
 public class ModConstants {
     public static final String MOD_ID = "interlinked";
     public static final Logger LOGGER = LoggerFactory.getLogger("Simple Keybinds");
-    public static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath("interlinked", "interlinked");
+    public static final ResourceLocation LOGO = new ResourceLocation("interlinked", "interlinked");
     public static final String SHARED_INV_MOD_LINK = "https://modrinth.com/mod/sharedinv";
 }

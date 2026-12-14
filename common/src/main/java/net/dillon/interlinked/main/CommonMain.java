@@ -1,6 +1,5 @@
 package net.dillon.interlinked.main;
 
-import net.blay09.mods.balm.core.BalmRegistrars;
 import net.dillon.interlinked.option.ModCommonOptions;
 
 /**
@@ -8,7 +7,7 @@ import net.dillon.interlinked.option.ModCommonOptions;
  */
 public class CommonMain {
 
-    public static void initialize(BalmRegistrars registrars) {
+    public static void initialize() {
         ModCommonOptions.INSTANCE.load();
     }
 }
