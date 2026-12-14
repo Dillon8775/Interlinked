@@ -16,7 +16,7 @@ public final class Interlinked {
     public Interlinked(IEventBus modEventBus, ModContainer container) {
         ConfigPaths.initialize(FMLPaths.CONFIGDIR.get());
 
-        final var context = new NeoForgeLoadContext(container, modEventBus);
+        final var context = new NeoForgeLoadContext(modEventBus);
         Balm.initializeMod(ModConstants.MOD_ID, context, CommonMain::initialize);
     }
 }
