@@ -22,9 +22,6 @@ public class DillonsCommands {
      * @return if the source has admin permissions, or is a non-player source like a command block.
      */
     public static boolean hasAdminPermissionsOrCommandSource(CommandSourceStack source) {
-        return Commands.hasPermission(Commands.LEVEL_ADMINS)
-                .test()
-                .check(source.permissions())
-                || !source.isPlayer();
+        return source.hasPermission(Commands.LEVEL_ADMINS) || !source.isPlayer();
     }
 }

@@ -25,14 +25,6 @@ description = '''${description}'''
 [[mixins]]
 config = "${mod_id}.mixins.json"
 
-# NeoForge Dependency
-[[dependencies.${ mod_id }]]
-modId = "neoforge"
-type = "required" # (can be one of "required", "optional", "incompatible" or "discouraged")
-versionRange = "[${neoforge_loader_version},)"
-ordering = "NONE"
-side = "BOTH" # 'BOTH', 'CLIENT' or 'SERVER'
-
 # Minecraft Dependency
 [[dependencies.${ mod_id }]]
 modId = "minecraft"

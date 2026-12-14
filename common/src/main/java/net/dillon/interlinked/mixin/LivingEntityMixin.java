@@ -54,7 +54,7 @@ public abstract class LivingEntityMixin extends Entity {
 
             // The original player was saved by their totem.
             if (selfSaved) {
-                teamPlayer.hurtServer(self.level(), teamPlayer.damageSources().magic(), Float.MAX_VALUE);
+                teamPlayer.hurt(teamPlayer.damageSources().magic(), Float.MAX_VALUE);
             }
         });
     }

@@ -1,7 +1,7 @@
 package net.dillon.interlinked;
 
-import net.blay09.mods.balm.Balm;
-import net.blay09.mods.balm.neoforge.platform.runtime.NeoForgeLoadContext;
+import net.blay09.mods.balm.api.Balm;
+import net.blay09.mods.balm.neoforge.NeoForgeLoadContext;
 import net.dillon.interlinked.backport.ConfigPaths;
 import net.dillon.interlinked.helper.ModConstants;
 import net.dillon.interlinked.main.CommonMain;

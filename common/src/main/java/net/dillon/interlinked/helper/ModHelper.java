@@ -50,7 +50,7 @@ public class ModHelper {
      * @return if the player's game mode is valid for modification team members.
      */
     public static boolean isValidGameMode(ServerPlayer serverPlayer) {
-        return serverPlayer.gameMode().isSurvival();
+        return serverPlayer.gameMode.isSurvival();
     }
 
     /**

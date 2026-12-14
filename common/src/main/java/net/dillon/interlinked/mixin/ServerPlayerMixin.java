@@ -7,7 +7,8 @@ import net.dillon.interlinked.helper.ModTexts;
 import net.dillon.interlinked.option.OptionInstances;
 import net.dillon.interlinked.team.Team;
 import net.dillon.interlinked.team.TeamManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,16 +41,14 @@ import static net.dillon.interlinked.helper.ModHelper.getPlayerListFromLevel;
 public abstract class ServerPlayerMixin extends Player {
     @Shadow
     public abstract void teleportTo(double x, double y, double z);
-    @Shadow
-    public abstract GameType gameMode();
     @Unique
-    private static final Identifier HEART_PER_PLAYER = Identifier.fromNamespaceAndPath(
+    private static final ResourceLocation HEART_PER_PLAYER = ResourceLocation.fromNamespaceAndPath(
             ModConstants.MOD_ID,
             "heart_per_player"
     );
 
-    public ServerPlayerMixin(Level level, GameProfile gameProfile) {
-        super(level, gameProfile);
+    public ServerPlayerMixin(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
+        super(level, blockPos, f, gameProfile);
     }
 
     /**
@@ -64,8 +62,8 @@ public abstract class ServerPlayerMixin extends Player {
     /**
      * Cancels out damage if it comes from another player in a {@code Interlinked Team} and {@code friendly fire} is enabled.
      */
-    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
-    private void cancelFriendlyFire(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void cancelFriendlyFire(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         // Get this player name
         ServerPlayer self = getSelf();
         String selfName = self.getScoreboardName();
@@ -101,8 +99,8 @@ public abstract class ServerPlayerMixin extends Player {
     /**
      * Hurts all other players on a team.
      */
-    @Inject(method = "hurtServer", at = @At("RETURN"))
-    private void hurtOtherPlayers(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void hurtOtherPlayers(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         ServerPlayer self = getSelf();
 
         if (!cir.getReturnValueZ() || ModHelper.isSyncing(self)) {
@@ -110,8 +108,7 @@ public abstract class ServerPlayerMixin extends Player {
         }
 
         TeamManager.sendToEachPlayer(self, teamPlayer ->
-                teamPlayer.hurtServer(
-                        level,
+                teamPlayer.hurt(
                         source,
                         self.isDeadOrDying() ? Float.MAX_VALUE : damage
                 )
@@ -130,14 +127,14 @@ public abstract class ServerPlayerMixin extends Player {
      * Ensures players keep their inventory upon death to prevent dupping.
      */
     @Override
-    public void dropEquipment(final ServerLevel level) {
+    public void dropEquipment() {
         // Cancel out restoring inventory if player should keep
         if (TeamManager.shouldPlayerKeepInventory(getSelf())) {
             return;
         }
 
         // Otherwise drop
-        super.dropEquipment(level);
+        super.dropEquipment();
     }
 
     /**
@@ -229,14 +226,13 @@ public abstract class ServerPlayerMixin extends Player {
                         && awayFromLeader) {
 
                     self.teleportTo(
-                            leaderPlayer.level(),
+                            serverLevel,
                             leaderPlayer.getX(),
                             leaderPlayer.getY(),
                             leaderPlayer.getZ(),
                             Set.of(),
                             self.getYRot(),
-                            self.getXRot(),
-                            false
+                            self.getXRot()
                     );
                 }
             }

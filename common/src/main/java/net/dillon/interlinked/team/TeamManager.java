@@ -56,7 +56,7 @@ public class TeamManager {
      * @return a {@link ServerPlayer} by its player name.
      */
     public static ServerPlayer getPlayerByName(PlayerList playerList, String playerName) {
-        return playerList.getPlayer(playerName);
+        return playerList.getPlayerByName(playerName);
     }
 
     /**

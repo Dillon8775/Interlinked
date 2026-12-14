@@ -106,7 +106,7 @@ githubRelease {
     token = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN") ?: "none"
 
     owner = "Dillon8775"
-    repo = "Dillons-Mod-Template"
+    repo = "Interlinked"
 
     tagName = "${mod_version}-${mc_version}"
     releaseName = "${mod_name} ${mod_version}"
