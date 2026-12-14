@@ -104,7 +104,6 @@ processResources {
             'homepage'                     : homepage,
             'sources'                      : sources,
             'issues'                       : issues,
-            'discord'                      : discord,
             'java_version'                 : java_version,
             'minecraft_version'            : minecraft_version,
             'balm_version'                 : balm_version,

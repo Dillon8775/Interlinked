@@ -33,15 +33,5 @@
     "fabric-api": "*",
     "balm-fabric": ">=${balm_version}",
     "dillonlib": ">=${dillonlib_version}"
-  },
-  "suggests": {
-    "modmenu": "*"
-  },
-  "custom": {
-    "modmenu": {
-      "links": {
-        "modmenu.discord": "${discord}"
-      }
-    }
   }
 }
