@@ -16,9 +16,6 @@ loom {
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
-    }
     runs {
         client {
             client()
@@ -27,7 +24,6 @@ loom {
             runDir('runs/client')
 
             property("devauth.enabled", "${devauth_enabled}")
-            vmArg("-XX:+AllowEnhancedClassRedefinition")
         }
         server {
             server()
