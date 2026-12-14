@@ -1,0 +1,20 @@
+dependencies {
+    minecraft libs.minecraft
+    mappings loom.layered() {
+        officialMojangMappings()
+        parchment variantOf(libs.parchment) {
+            artifactType('zip')
+        }
+    }
+    modImplementation libs.fabricLoader
+    modImplementation libs.fabricApi
+    modImplementation "com.terraformersmc:modmenu:${modmenu_version}"
+
+    modImplementation(libs.balmFabric) {
+        changing = libs.versions.balm.get().contains("SNAPSHOT")
+    }
+    modImplementation(libs.kumaFabric)
+
+    modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}-fabric"
+    modImplementation "net.litetex.mcm:dev-auth-neo:${project.devauth_neo_version}"
+}
