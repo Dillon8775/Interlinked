@@ -5,8 +5,7 @@
   "name": "${mod_name}",
   "description": "${description}",
   "authors": [
-    "Dillon8775",
-    "MannyQUESO"
+    "Dillon8775"
   ],
   "contact": {
     "homepage": "${homepage}",
@@ -17,28 +16,21 @@
   "icon": "${logo}.png",
   "environment": "*",
   "entrypoints": {
-    "client": [
-      "net.dillon.examplemod.ClientExampleMod"
-    ],
-    "server": [
-      "net.dillon.examplemod.ServerExampleMod"
-    ],
     "main": [
-      "net.dillon.examplemod.ExampleMod"
-    ],
-    "modmenu": [
-      "net.dillon.examplemod.impl.ModMenuImpl"
+      "net.dillon.interlinked.Interlinked"
     ]
   },
   "mixins": [
-    "examplemod.mixins.json"
+    "interlinked.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "${minecraft_version_range}",
     "java": ">=${java_version}",
     "fabric-api": "*",
-    "balm-fabric": ">=${balm_version}",
-    "dillonlib": ">=${dillonlib_version}"
+    "balm-fabric": ">=${balm_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
