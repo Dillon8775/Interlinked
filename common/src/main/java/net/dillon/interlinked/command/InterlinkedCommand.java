@@ -355,8 +355,22 @@ public class InterlinkedCommand {
                                 Commands.literal("create")
                                         .then(
                                                 teamName(true)
+                                                        .executes(context ->
+                                                                createDefaultTeam(
+                                                                        context,
+                                                                        context.getSource().getPlayerOrException(),
+                                                                        getTeamName(context)
+                                                                )
+                                                        )
                                                         .then(
                                                                 Commands.argument(teamLeaderArgument, EntityArgument.player())
+                                                                        .executes(context ->
+                                                                                createDefaultTeam(
+                                                                                        context,
+                                                                                        EntityArgument.getPlayer(context, teamLeaderArgument),
+                                                                                        getTeamName(context)
+                                                                                )
+                                                                        )
                                                                         .then(
                                                                                 Commands.argument(swapLeadersArgument, BoolArgumentType.bool())
                                                                                         .then(
