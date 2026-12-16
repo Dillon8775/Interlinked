@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -295,6 +296,31 @@ public class TeamManager {
         Component finalMessage = message;
         context.getSource().sendSuccess(() -> finalMessage, false);
         return p;
+    }
+
+    /**
+     * {@code Creates} a default Interlinked team.
+     */
+    public static int createDefaultTeam(
+            CommandContext<CommandSourceStack> context,
+            ServerPlayer executer,
+            String teamName
+    ) {
+        String teamLeader = executer.getScoreboardName();
+
+        return createTeam(
+                context,
+                new ArrayList<>(List.of(teamLeader)),
+                teamName,
+                teamLeader,
+                false,
+                true,
+                100,
+                true,
+                false,
+                false,
+                false
+        );
     }
 
     /**
