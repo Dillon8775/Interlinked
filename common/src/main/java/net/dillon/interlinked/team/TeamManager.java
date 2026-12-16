@@ -1,6 +1,7 @@
 package net.dillon.interlinked.team;
 
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.dillon.dillonlib.task.CommonTasks;
 import net.dillon.dillonlib.util.TickValue;
 import net.dillon.interlinked.command.InterlinkedCommand;
@@ -11,6 +12,7 @@ import net.dillon.interlinked.option.ModCommonOptions;
 import net.dillon.interlinked.option.OptionInstances;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +23,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -295,6 +298,31 @@ public class TeamManager {
         Component finalMessage = message;
         context.getSource().sendSuccess(() -> finalMessage, false);
         return p;
+    }
+
+    /**
+     * {@code Creates} a default Interlinked team.
+     */
+    public static int createDefaultTeam(
+            CommandContext<CommandSourceStack> context,
+            ServerPlayer executer,
+            String teamName
+    ) {
+        String teamLeader = executer.getScoreboardName();
+
+        return createTeam(
+                context,
+                new ArrayList<>(List.of(teamLeader)),
+                teamName,
+                teamLeader,
+                false,
+                true,
+                100,
+                true,
+                false,
+                false,
+                false
+        );
     }
 
     /**
