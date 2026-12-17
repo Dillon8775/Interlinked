@@ -119,7 +119,7 @@ githubRelease {
     repo = "Interlinked"
 
     tagName = "${mod_version}-${mc_version}"
-    releaseName = "${mod_name} ${mod_version}"
+    releaseName = "${mod_name} ${mod_version} | Minecraft ${minecraft_version}"
 
     targetCommitish = project.findProperty("mc_version") ?: "main"
 
