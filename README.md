@@ -1,6 +1,6 @@
 <img alt = "Interlinked Logo" src="https://cdn.modrinth.com/data/cached_images/ce27ac6b99cd3a0de46bf56a15bc0e6a8deb1c07.png">
 
----
+<hr>
 
 <div align="center">
     <h2>Link players with different modes and settings!</h2>
@@ -154,6 +154,8 @@
       <code><i>/interlinked set <u>teamName</u> keepInventory true</i></code>
     </details>
 </details>
+
+<hr>
 
 <details>
   <summary>
