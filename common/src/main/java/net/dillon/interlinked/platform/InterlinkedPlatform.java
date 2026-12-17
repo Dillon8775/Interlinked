@@ -24,7 +24,7 @@ public class InterlinkedPlatform extends ModPlatform {
 
     @Override
     public Release release() {
-        return Release.STABLE;
+        return Release.BETA;
     }
 
     @Override

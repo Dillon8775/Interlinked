@@ -155,6 +155,8 @@
     </details>
 </details>
 
+<hr>
+
 <details>
   <summary>
     <h2>🚨 Things to Know</h2>
