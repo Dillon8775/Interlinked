@@ -72,6 +72,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.addGameVersion(libs.minecraft.get().version)
         mainFile.releaseType = "beta"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
+        mainFile.addModLoader("Fabric")
         mainFile.addEnvironment("Client")
         mainFile.addEnvironment("Server")
     }
@@ -96,6 +97,7 @@ modrinth {
         required.project "balm"
     }
     versionType = "beta"
+    environment = "server_only_client_optional"
 }
 
 evaluationDependsOn(":forge")
