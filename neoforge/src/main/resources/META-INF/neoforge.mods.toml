@@ -32,3 +32,10 @@ type = "required" # (can be one of "required", "optional", "incompatible" or "di
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH" # 'BOTH', 'CLIENT' or 'SERVER'
+
+[[dependencies.${ mod_id }]]
+modId = "balm"
+mandatory = true
+versionRange = "[${balm_version},)"
+ordering = "NONE"
+side = "BOTH"
