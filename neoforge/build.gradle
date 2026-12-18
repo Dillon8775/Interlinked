@@ -104,6 +104,7 @@ modrinth {
     dependencies {
         required.project "balm"
     }
+    environment = "server_only_client_optional"
 }
 
 // Implement mcgradleconventions loader attribute
