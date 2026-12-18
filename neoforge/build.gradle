@@ -88,6 +88,7 @@ modrinth {
     dependencies {
         required.project "balm"
     }
+    environment = "server_only_client_optional"
 }
 
 def neoForgeSnapshotUrl = findProperty("neoforge_snapshot_url")

@@ -71,6 +71,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.addGameVersion(libs.minecraft.get().version)
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
+        mainFile.addModLoader("Fabric")
         mainFile.addEnvironment("Client")
         mainFile.addEnvironment("Server")
     }
@@ -94,6 +95,7 @@ modrinth {
         required.project "fabric-api"
         required.project "balm"
     }
+    environment = "server_only_client_optional"
 }
 
 evaluationDependsOn(":neoforge")
