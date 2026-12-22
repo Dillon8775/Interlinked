@@ -1,7 +1,6 @@
 package net.dillon.interlinked.team;
 
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.dillon.dillonlib.task.CommonTasks;
 import net.dillon.dillonlib.util.TickValue;
 import net.dillon.interlinked.command.InterlinkedCommand;
@@ -12,7 +11,6 @@ import net.dillon.interlinked.option.ModCommonOptions;
 import net.dillon.interlinked.option.OptionInstances;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -236,7 +234,7 @@ public class TeamManager {
         }
 
         int t = 0;
-        for (Team data : common().teams) {
+        for (Team data : new ArrayList<>(common().teams)) {
             deleteTeam(context, data.getTeamName());
             t++;
         }

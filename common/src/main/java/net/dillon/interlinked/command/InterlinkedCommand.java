@@ -117,7 +117,7 @@ public class InterlinkedCommand {
         RequiredArgumentBuilder<CommandSourceStack, String> command = Commands.argument(teamNameArgument, StringArgument.string());
         if (!create) {
             command.suggests(SuggestionProviders.serverOnly((minecraftServer, commandContext, builder) -> {
-                common().teams.forEach(team -> builder.suggest(team.getTeamName()));
+                common().teams.forEach(team -> builder.suggest(team.getSafeTeamName()));
                 return builder.buildFuture();
             }));
         }
