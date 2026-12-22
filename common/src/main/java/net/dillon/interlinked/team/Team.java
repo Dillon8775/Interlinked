@@ -111,6 +111,10 @@ public class Team {
         return teamName;
     }
 
+    public String getSafeTeamName() {
+        return "\"" + teamName + "\"";
+    }
+
     public String getTeamLeader() {
         return teamLeader;
     }
