@@ -5,6 +5,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -51,6 +52,13 @@ public class ModHelper {
      */
     public static boolean isValidGameMode(ServerPlayer serverPlayer) {
         return serverPlayer.gameMode.isSurvival();
+    }
+
+    /**
+     * Safely kills a player.
+     */
+    public static void safeKill(ServerPlayer serverPlayer, DamageSources sources) {
+        serverPlayer.hurt(sources.generic(), Float.MAX_VALUE);
     }
 
     /**

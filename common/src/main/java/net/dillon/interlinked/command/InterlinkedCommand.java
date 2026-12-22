@@ -116,7 +116,7 @@ public class InterlinkedCommand {
         RequiredArgumentBuilder<CommandSourceStack, String> command = Commands.argument(teamNameArgument, StringArgumentType.string());
         if (!create) {
             command.suggests((context, builder) -> {
-                common().teams.forEach(team -> builder.suggest(team.getTeamName()));
+                common().teams.forEach(team -> builder.suggest(team.getSafeTeamName()));
                 return builder.buildFuture();
             });
         }
