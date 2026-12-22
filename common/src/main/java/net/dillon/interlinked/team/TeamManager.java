@@ -232,7 +232,7 @@ public class TeamManager {
         }
 
         int t = 0;
-        for (Team data : common().teams) {
+        for (Team data : new ArrayList<>(common().teams)) {
             deleteTeam(context, data.getTeamName());
             t++;
         }
