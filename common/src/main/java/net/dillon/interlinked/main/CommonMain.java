@@ -31,7 +31,6 @@ public class CommonMain {
         }
 
         // Copy over inventory
-        System.out.println("what?");
         newPlayer.getInventory().replaceWith(oldPlayer.getInventory());
     }
 }

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public class NeoForgeCommonEvents {
 
     @SubscribeEvent
-    public static void registerCommandsNeoForged(PlayerEvent.Clone event) {
+    public static void registerPlayerClone(PlayerEvent.Clone event) {
         CommonMain.registerKeepInventoryTeams(event.getOriginal(), event.getEntity(), event.isWasDeath());
     }
 }
