@@ -5,6 +5,7 @@ import net.dillon.interlinked.helper.ModConstants;
 import net.dillon.interlinked.helper.ModHelper;
 import net.dillon.interlinked.helper.ModTexts;
 import net.dillon.interlinked.option.OptionInstances;
+import net.dillon.interlinked.team.Saved;
 import net.dillon.interlinked.team.Team;
 import net.dillon.interlinked.team.TeamManager;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Set;
 
 import static net.dillon.interlinked.helper.ModHelper.getPlayerListFromLevel;
+import static net.dillon.interlinked.helper.ModHelper.safeKill;
 
 /**
  * Implements basic logic for interlinked players.
@@ -46,6 +47,8 @@ public abstract class ServerPlayerMixin extends Player {
             ModConstants.MOD_ID,
             "heart_per_player"
     );
+    @Unique
+    private boolean wasDeadBeforeHurt;
 
     public ServerPlayerMixin(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
         super(level, blockPos, f, gameProfile);
@@ -97,6 +100,14 @@ public abstract class ServerPlayerMixin extends Player {
     }
 
     /**
+     * Captures weather the player was already dead before they were hurt, making damaging other players not instantly kill them when a team player doesn't respawn.
+     */
+    @Inject(method = "hurt", at = @At("HEAD"))
+    private void captureDeathState(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
+        wasDeadBeforeHurt = getSelf().isDeadOrDying();
+    }
+
+    /**
      * Hurts all other players on a team.
      */
     @Inject(method = "hurt", at = @At("RETURN"))
@@ -107,34 +118,25 @@ public abstract class ServerPlayerMixin extends Player {
             return;
         }
 
-        TeamManager.sendToEachPlayer(self, teamPlayer ->
-                teamPlayer.hurt(
-                        source,
-                        self.isDeadOrDying() ? Float.MAX_VALUE : damage
-                )
-        );
-    }
+        boolean justDied = !wasDeadBeforeHurt && self.isDeadOrDying();
 
-    /**
-     * Keeps Interlinked player inventories upon respawn if on for the team.
-     */
-    @Redirect(method = "restoreFrom", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSpectator()Z"))
-    private boolean restoreTeamInventory(ServerPlayer serverPlayer) {
-        return serverPlayer.isSpectator() || TeamManager.shouldPlayerKeepInventory(serverPlayer);
-    }
+        TeamManager.sendToEachPlayer(self, teamPlayer -> {
+            teamPlayer.hurt(
+                    source,
+                    damage
+            );
 
-    /**
-     * Ensures players keep their inventory upon death to prevent dupping.
-     */
-    @Override
-    public void dropEquipment() {
-        // Cancel out restoring inventory if player should keep
-        if (TeamManager.shouldPlayerKeepInventory(getSelf())) {
-            return;
-        }
-
-        // Otherwise drop
-        super.dropEquipment();
+            // Safe kill other players
+            if (justDied && !((Saved)self).wasSaved()) {
+                if (!((Saved)teamPlayer).wasSaved()) {
+                    safeKill(teamPlayer, damageSources());
+                }
+            } else if (justDied && !((Saved)teamPlayer).wasSaved()) {
+                if (!((Saved)self).wasSaved()) {
+                    safeKill(self, damageSources());
+                }
+            }
+        });
     }
 
     /**
