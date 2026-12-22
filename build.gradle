@@ -19,8 +19,8 @@ tasks.register('publishAll') {
     description = 'Publishes all mods to Modrinth, CurseForge, and GitHub.'
 
     dependsOn(
-            ':forge:curseforge',
-            ':forge:modrinth',
+            ':neoforge:curseforge',
+            ':neoforge:modrinth',
             ':fabric:curseforge',
             ':fabric:modrinth',
             ':fabric:githubRelease'
